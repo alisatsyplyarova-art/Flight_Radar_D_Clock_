@@ -5547,7 +5547,7 @@ bool fetchFr24Standard(int range) {
 
   JsonDocument filter;
   const char* keys[] = {"fr24_id","hex","icao","icao24","icao_hex","lat","lon","seen","seen_pos",
-    "callsign","flight","track","on_ground","altitude_ft","speed_kt","aircraft_type","airline_name",
+    "callsign","flight","flight_number","flightNumber","track","on_ground","altitude_ft","speed_kt","aircraft_type","airline_name",
     "origin_name","origin","destination_name","destination","flight","status","status_text"};
   for (const char* key : keys) filter[key] = true;
 
