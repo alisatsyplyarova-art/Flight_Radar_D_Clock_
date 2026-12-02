@@ -1661,7 +1661,7 @@ loadDiagnostics();setInterval(()=>{if(document.visibilityState==='visible')loadD
        "<label class=\"ck\"><input type=\"checkbox\" name=\"lblicao\" value=\"1\"" + lblChk(32) + "> ICAO</label>"
        "<label class=\"ck\"><input type=\"checkbox\" name=\"lblroute\" value=\"1\"" + lblChk(64) + "> " + tr("Маршрут: вылет > прилёт (если известен)", "Route: departure > arrival (if known)") + "</label>"
        "<label class=\"ck\"><input type=\"checkbox\" name=\"showtype\" value=\"1\"" + String(cfgShowAircraftType ? " checked" : "") + "> " + tr("Показывать тип самолёта", "Show aircraft type") + "</label>"
-       "<label class=\\"ck\\"><input type=\\"checkbox\\" name=\\"showfl\\" value=\\"1\\"" + String(cfgShowFlightNumber ? " checked" : "") + "> " + tr("Показывать номер рейса", "Show flight number") + "</label>"
+       "<label class=\"ck\"><input type=\"checkbox\" name=\"showfl\" value=\"1\"" + String(cfgShowFlightNumber ? " checked" : "") + "> " + tr("Показывать номер рейса", "Show flight number") + "</label>"
        "<label>" + tr("Единицы подписей", "Label units") + "</label><select name=\"lblunit\">"
        "<option value=\"0\"" + String(cfgLabelUnits == 0 ? " selected" : "") + ">" + tr("метрические (км, км/ч)", "metric (km, km/h)") + "</option>"
        "<option value=\"1\"" + String(cfgLabelUnits == 1 ? " selected" : "") + ">" + tr("авиационные (FL, kt, nm)", "aviation (FL, kt, nm)") + "</option></select>"
@@ -2012,8 +2012,7 @@ void handleBetaApiSave() {
   cfgFr24sIntervalMs = (unsigned long)lround(standardSec * 1000.0);
   cfgFr24RestTestEnabled = server.hasArg("fr24rton");
   cfgFr24RestTestIntervalMs = (unsigned long)lround(restSec * 1000.0);
-  // После изменения списка адресов сразу проверяем выбранные серверы.
-  srcFr24s.nextAt = 0;
+  // Настройки применены; FR24 Standard API продолжит опрос по расписанию.
   srcFr24RestTest.nextAt = 0;
   if (!clockMode) drawRadarScreen(true);
   server.sendHeader("Location", "/beta-api?saved=1");
