@@ -5522,7 +5522,7 @@ bool fetchFr24StandardSingle(int range, const String& host, int port) {
   HTTPClient http;
   if (!http.begin(client, url)) { sourceDiagSetError(7, "Не удалось открыть соединение"); scheduleNext(); return false; }
   http.setTimeout(7000);
-  http.setUserAgent("Flight-Radar-D-Clock/1.1.151");
+  http.setUserAgent("Flight-Radar-D-Clock/1.1.182");
   http.addHeader("Accept", "application/json");
 
   // GET выполняется в netJobTask, но чтение потока — только здесь, одной задачей.
@@ -5809,12 +5809,12 @@ bool fetchFr24Standard(int range) {
   }
   for (const auto& ep : endpoints) {
     if (!ep.enabled || ep.host->length() == 0) continue;
-    Serial.printf("[FR24] Проверка %s сервера %s:%d\\n", ep.label, ep.host->c_str(), ep.port);
+    Serial.printf("[FR24] Проверка %s сервера %s:%d\n", ep.label, ep.host->c_str(), ep.port);
     if (fetchFr24StandardSingle(range, *ep.host, ep.port)) {
-      Serial.printf("[FR24] Используется %s сервер %s:%d\\n", ep.label, ep.host->c_str(), ep.port);
+      Serial.printf("[FR24] Используется %s сервер %s:%d\n", ep.label, ep.host->c_str(), ep.port);
       return true;
     }
-    Serial.printf("[FR24] Сервер %s:%d не ответил корректными данными, пробуем следующий\\n", ep.host->c_str(), ep.port);
+    Serial.printf("[FR24] Сервер %s:%d не ответил корректными данными, пробуем следующий\n", ep.host->c_str(), ep.port);
   }
   srcFr24s.nextAt = millis() + max(cfgFr24sIntervalMs, FR24_STANDARD_MIN_INTERVAL_MS);
   return false;
