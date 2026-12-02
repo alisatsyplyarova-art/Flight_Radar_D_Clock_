@@ -2448,7 +2448,7 @@ static const BackupKeySpec CONFIG_BACKUP_KEYS[] = {
   {"noclk",'i'}, {"norad",'i'}, {"brnst",'i'}, {"brdst",'i'}, {"nightoff",'i'},
   {"clockstyle",'i'}, {"hormove",'i'}, {"gyromove",'i'}, {"ilsmove",'i'}, {"terrmove",'i'}, {"wxprov",'i'}, {"wxtemp",'i'}, {"wxpress",'i'}, {"clockmask",'i'}, {"clockauto",'i'}, {"clockautoact",'i'},
   {"osenabled",'i'}, {"adsbon",'i'}, {"adsbms",'i'}, {"aplon",'i'}, {"aplms",'i'}, {"lolon",'i'}, {"lolms",'i'},
-  {"oneon",'i'}, {"onems",'i'}, {"fr24on",'i'}, {"fr24ms",'i'}, {"f24son",'i'}, {"fr24rt_on",'b'}, {"fr24rt_ms",'i'}, {"f24shost",'s'}, {"f24sport",'i'}, {"f24sms",'i'}, {"flyon",'i'}, {"lblmask",'i'}, {"lblunit",'i'},
+  {"oneon",'i'}, {"onems",'i'}, {"fr24on",'i'}, {"fr24ms",'i'}, {"f24son",'i'}, {"fr24rt_on",'b'}, {"fr24rt_ms",'i'}, {"f24shost",'s'}, {"f24sport",'i'}, {"f24s1on",'b'}, {"f24sh2",'s'}, {"f24sp2",'i'}, {"f24s2on",'b'}, {"f24sh3",'s'}, {"f24sp3",'i'}, {"f24s3on",'b'}, {"f24sms",'i'}, {"flyon",'i'}, {"lblmask",'i'}, {"lblunit",'i'},
   {"lblfont",'i'}, {"lblver",'i'}, {"showtype",'b'}, {"showfl",'b'}, {"hidegnd",'b'}, {"hidespd",'i'}, {"maxlbl",'i'}, {"acicon",'i'}, {"acsize",'i'}, {"selicao",'s'}, {"trksel",'i'}, {"trailon",'i'}, {"trailsec",'i'}, {"mapon",'i'}, {"apton",'i'}, {"scpaging",'i'}, {"scmask",'i'},
   {"scauto",'i'}, {"scver",'i'}, {"srchon",'i'}, {"srchmin",'i'}, {"scautoact",'i'},
   {"cntscon",'i'}, {"cntmax",'i'}, {"rndapt",'i'}, {"rndmin",'i'}, {"rndpaused",'i'},
