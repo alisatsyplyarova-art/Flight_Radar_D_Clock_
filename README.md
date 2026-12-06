@@ -2,6 +2,11 @@
 
 **Документация и актуальная прошивка:** [Открыть главный справочник проекта](docs/FIRMWARE_GUIDE_RU.md).
 
+**Веб-прошивка через браузер (ESP32-C3):**
+- [Полная прошивка — merged/factory BIN](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/main/docs/flash-full/index.html)
+- [Неполная прошивка — app-only BIN, настройки сохраняются](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/main/docs/flash/index.html)
+- [Документация по всем страницам прошивки](docs/WEB_FLASHERS_RU.md)
+
 Текущая документируемая версия: **1.1.183**. Исправлено дублирование позывного и номера рейса для FR24 Standard API.
 
 - [Скачать ZIP 1.1.183](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/archive/refs/heads/fix/fr24-flight-number-1.1.183.zip)
