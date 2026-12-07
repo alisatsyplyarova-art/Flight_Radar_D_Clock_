@@ -29,7 +29,7 @@ constexpr bool firmwareLicenseMacValid(const char* mac) {
       return false;
     }
   }
-  return mac[17] == '\\0';
+  return mac[17] == '\0';
 }
 
 #if FIRMWARE_MAC_PROTECTION == 1
