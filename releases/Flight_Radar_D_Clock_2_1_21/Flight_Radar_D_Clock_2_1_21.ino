@@ -9729,7 +9729,7 @@ void setup() {
 #if FIRMWARE_MAC_PROTECTION == 0
   uint8_t registrationMac[6] = {};
   if (esp_read_mac(registrationMac, ESP_MAC_WIFI_STA) == ESP_OK) {
-    Serial.printf("MAC для индивидуальной прошивки: %02X:%02X:%02X:%02X:%02X:%02X\\n",
+    Serial.printf("MAC для индивидуальной прошивки: %02X:%02X:%02X:%02X:%02X:%02X\n",
                   registrationMac[0], registrationMac[1], registrationMac[2],
                   registrationMac[3], registrationMac[4], registrationMac[5]);
   }
