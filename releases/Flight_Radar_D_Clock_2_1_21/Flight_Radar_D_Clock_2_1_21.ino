@@ -37,6 +37,27 @@
 
 #define FLIGHT_RADAR_D_CLOCK_FIRMWARE_VERSION "2.1.21"
 
+#if FIRMWARE_MAC_PROTECTION == 1
+bool firmwareLicenseRestricted = false;
+
+bool firmwareMacAuthorized() {
+  uint8_t mac[6] = {};
+  if (esp_read_mac(mac, ESP_MAC_WIFI_STA) != ESP_OK) return false;
+
+  char actualMac[18] = {};
+  snprintf(actualMac, sizeof(actualMac), "%02X:%02X:%02X:%02X:%02X:%02X",
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+
+  for (size_t i = 0; i < 17; ++i) {
+    if (toupper((unsigned char)actualMac[i]) !=
+        toupper((unsigned char)FIRMWARE_LICENSED_MAC[i])) return false;
+  }
+  return FIRMWARE_LICENSED_MAC[17] == '\\0';
+}
+#else
+bool firmwareLicenseRestricted = false;
+#endif
+
 // Статические надписи (город, масштаб, счётчик) перерисовываются только при изменении.
 // true — экран был закрашен целиком, надписи нужно нарисовать заново.
 bool staticDirty = true;
@@ -9719,6 +9740,25 @@ void setup() {
 
   loadSettings();
   scaleSince = millis();
+
+#if FIRMWARE_MAC_PROTECTION == 1
+  if (!firmwareMacAuthorized()) {
+    // Несовпадение MAC: тихий автономный режим часов, без запуска Wi-Fi и сетевых служб.
+    firmwareLicenseRestricted = true;
+    clockMode = true;
+    cfgClockAuto = false;
+    clockAutoActive = false;
+    if (isWeatherStyle(cfgClockStyle)) cfgClockStyle = 0;
+    applyLocalTimezone();
+    sntp_set_time_sync_notification_cb(onNtpTimeSync);
+    initializeFallbackClockTime();
+    WiFi.mode(WIFI_OFF);
+    drawClockStatic();
+    updateClock();
+    return;
+  }
+#endif
+
   clockMode = (cfgStartMode == 1);
   // Радар рисуем только в режиме радара: при старте в часах он не должен мелькать перед экраном сети.
   if (!clockMode) drawFullBase();
@@ -10035,6 +10075,12 @@ void servicePendingSelect() {
 }
 
 void loop() {
+  if (firmwareLicenseRestricted) {
+    if (clockMode) updateClock();
+    delay(20);
+    return;
+  }
+
   applyNightScreenSchedule();
   manageRadarAccessPoint();
   server.handleClient();
