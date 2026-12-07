@@ -52,7 +52,7 @@ bool firmwareMacAuthorized() {
     if (toupper((unsigned char)actualMac[i]) !=
         toupper((unsigned char)FIRMWARE_LICENSED_MAC[i])) return false;
   }
-  return FIRMWARE_LICENSED_MAC[17] == '\\0';
+  return FIRMWARE_LICENSED_MAC[17] == '\0';
 }
 #else
 bool firmwareLicenseRestricted = false;
@@ -9726,6 +9726,14 @@ void setup() {
   Serial.println("==================================");
   Serial.println("Flight Radar-D & Clock");
   Serial.println("Версия прошивки: " FLIGHT_RADAR_D_CLOCK_FIRMWARE_VERSION);
+#if FIRMWARE_MAC_PROTECTION == 0
+  uint8_t registrationMac[6] = {};
+  if (esp_read_mac(registrationMac, ESP_MAC_WIFI_STA) == ESP_OK) {
+    Serial.printf("MAC для индивидуальной прошивки: %02X:%02X:%02X:%02X:%02X:%02X\\n",
+                  registrationMac[0], registrationMac[1], registrationMac[2],
+                  registrationMac[3], registrationMac[4], registrationMac[5]);
+  }
+#endif
   Serial.printf("Центр: %.6f, %.6f\n", cfgCenterLat, cfgCenterLon);
   Serial.printf("Начальный радиус: %d км\n", currentRangeKm());
   Serial.printf("BOOT GPIO%d initial state: %d\n",
