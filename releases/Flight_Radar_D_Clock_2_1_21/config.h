@@ -1,4 +1,41 @@
 #pragma once
+
+// ============================================================
+// MAC-защита индивидуальных сборок
+// 0 — обычная прошивка без привязки к плате.
+// 1 — прошивка работает полноценно только на указанной ESP32-C3.
+// Для каждой защищённой платы указывайте её Wi-Fi STA MAC.
+// ============================================================
+#ifndef FIRMWARE_MAC_PROTECTION
+#define FIRMWARE_MAC_PROTECTION 0
+#endif
+
+#ifndef FIRMWARE_LICENSED_MAC
+#define FIRMWARE_LICENSED_MAC ""
+#endif
+
+#if (FIRMWARE_MAC_PROTECTION != 0) && (FIRMWARE_MAC_PROTECTION != 1)
+#error "FIRMWARE_MAC_PROTECTION must be 0 or 1"
+#endif
+
+constexpr bool firmwareLicenseMacValid(const char* mac) {
+  for (int i = 0; i < 17; ++i) {
+    const char c = mac[i];
+    if ((i % 3) == 2) {
+      if (c != ':') return false;
+    } else if (!((c >= '0' && c <= '9') ||
+                 (c >= 'A' && c <= 'F') ||
+                 (c >= 'a' && c <= 'f'))) {
+      return false;
+    }
+  }
+  return mac[17] == '\\0';
+}
+
+#if FIRMWARE_MAC_PROTECTION == 1
+static_assert(firmwareLicenseMacValid(FIRMWARE_LICENSED_MAC),
+              "MAC protection is enabled, but FIRMWARE_LICENSED_MAC is empty or invalid");
+#endif
 // ============================================================
 // Служебная информация о программе (в начале файла настроек)
 // ============================================================
