@@ -18,18 +18,22 @@
 #error "FIRMWARE_MAC_PROTECTION must be 0 or 1"
 #endif
 
-constexpr bool firmwareLicenseMacValid(const char* mac) {
-  for (int i = 0; i < 17; ++i) {
-    const char c = mac[i];
-    if ((i % 3) == 2) {
-      if (c != ':') return false;
-    } else if (!((c >= '0' && c <= '9') ||
-                 (c >= 'A' && c <= 'F') ||
-                 (c >= 'a' && c <= 'f'))) {
-      return false;
-    }
-  }
-  return mac[17] == '\0';
+constexpr bool firmwareLicenseMacHex(char c) {
+  return (c >= '0' && c <= '9') ||
+         (c >= 'A' && c <= 'F') ||
+         (c >= 'a' && c <= 'f');
+}
+
+// C++11-compatible compile-time check. N includes the terminating null byte.
+template <unsigned int N>
+constexpr bool firmwareLicenseMacValid(const char (&mac)[N]) {
+  return N == 18 &&
+         firmwareLicenseMacHex(mac[0]) && firmwareLicenseMacHex(mac[1]) && mac[2] == ':' &&
+         firmwareLicenseMacHex(mac[3]) && firmwareLicenseMacHex(mac[4]) && mac[5] == ':' &&
+         firmwareLicenseMacHex(mac[6]) && firmwareLicenseMacHex(mac[7]) && mac[8] == ':' &&
+         firmwareLicenseMacHex(mac[9]) && firmwareLicenseMacHex(mac[10]) && mac[11] == ':' &&
+         firmwareLicenseMacHex(mac[12]) && firmwareLicenseMacHex(mac[13]) && mac[14] == ':' &&
+         firmwareLicenseMacHex(mac[15]) && firmwareLicenseMacHex(mac[16]) && mac[17] == '\0';
 }
 
 #if FIRMWARE_MAC_PROTECTION == 1
