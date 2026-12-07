@@ -97,6 +97,7 @@ struct Aircraft {
   char flightNumber[16] = "";
   char flightStatus[48] = "";
 };
+bool aircraftIsSelected(const Aircraft& a);
 bool aircraftHiddenByGroundFilter(const Aircraft& a);
 
 // Объявления нужны веб-обработчикам, которые расположены выше основного блока радара.
