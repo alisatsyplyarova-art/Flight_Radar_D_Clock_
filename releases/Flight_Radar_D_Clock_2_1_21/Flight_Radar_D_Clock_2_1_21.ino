@@ -37,6 +37,27 @@
 
 #define FLIGHT_RADAR_D_CLOCK_FIRMWARE_VERSION "2.1.21"
 
+#if FIRMWARE_MAC_PROTECTION == 1
+bool firmwareLicenseRestricted = false;
+
+bool firmwareMacAuthorized() {
+  uint8_t mac[6] = {};
+  if (esp_read_mac(mac, ESP_MAC_WIFI_STA) != ESP_OK) return false;
+
+  char actualMac[18] = {};
+  snprintf(actualMac, sizeof(actualMac), "%02X:%02X:%02X:%02X:%02X:%02X",
+           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+
+  for (size_t i = 0; i < 17; ++i) {
+    if (toupper((unsigned char)actualMac[i]) !=
+        toupper((unsigned char)FIRMWARE_LICENSED_MAC[i])) return false;
+  }
+  return FIRMWARE_LICENSED_MAC[17] == '\0';
+}
+#else
+bool firmwareLicenseRestricted = false;
+#endif
+
 // Статические надписи (город, масштаб, счётчик) перерисовываются только при изменении.
 // true — экран был закрашен целиком, надписи нужно нарисовать заново.
 bool staticDirty = true;
@@ -667,7 +688,11 @@ bool radarApGraceActive = false;
 unsigned long radarApGraceStartedAt = 0;
 void startRadarAccessPoint(bool timedGrace) {
   if (!radarApEnabled) {
+#if FIRMWARE_MAC_PROTECTION == 1
+    WiFi.mode(firmwareLicenseRestricted ? WIFI_AP : WIFI_AP_STA);
+#else
     WiFi.mode(WIFI_AP_STA);
+#endif
     radarApEnabled = WiFi.softAP("RADAR", effectiveRadarApPassword());
     if (radarApEnabled) Serial.printf("Точка RADAR включена: http://%s\n", WiFi.softAPIP().toString().c_str());
   }
@@ -688,6 +713,12 @@ bool homeNetworkAddressLooksUsable() {
   return true;
 }
 void manageRadarAccessPoint() {
+#if FIRMWARE_MAC_PROTECTION == 1
+  if (firmwareLicenseRestricted) {
+    if (!radarApEnabled) startRadarAccessPoint(false);
+    return;  // В лицензированном автономном режиме точка RADAR не отключается.
+  }
+#endif
   const bool homeConnected = homeNetworkAddressLooksUsable();
   if (!homeConnected) {
     // При потере домашней сети аварийная точка включается и остаётся доступной.
@@ -9705,6 +9736,14 @@ void setup() {
   Serial.println("==================================");
   Serial.println("Flight Radar-D & Clock");
   Serial.println("Версия прошивки: " FLIGHT_RADAR_D_CLOCK_FIRMWARE_VERSION);
+#if FIRMWARE_MAC_PROTECTION == 0
+  uint8_t registrationMac[6] = {};
+  if (esp_read_mac(registrationMac, ESP_MAC_WIFI_STA) == ESP_OK) {
+    Serial.printf("MAC для индивидуальной прошивки: %02X:%02X:%02X:%02X:%02X:%02X\n",
+                  registrationMac[0], registrationMac[1], registrationMac[2],
+                  registrationMac[3], registrationMac[4], registrationMac[5]);
+  }
+#endif
   Serial.printf("Центр: %.6f, %.6f\n", cfgCenterLat, cfgCenterLon);
   Serial.printf("Начальный радиус: %d км\n", currentRangeKm());
   Serial.printf("BOOT GPIO%d initial state: %d\n",
@@ -9719,6 +9758,32 @@ void setup() {
 
   loadSettings();
   scaleSince = millis();
+
+#if FIRMWARE_MAC_PROTECTION == 1
+  if (!firmwareMacAuthorized()) {
+    // MAC не совпал: оставляем автономные часы, но сохраняем локальный доступ по AP RADAR.
+    firmwareLicenseRestricted = true;
+    clockMode = true;
+    cfgClockAuto = false;
+    clockAutoActive = false;
+    if (isWeatherStyle(cfgClockStyle)) cfgClockStyle = 0;
+    applyLocalTimezone();
+    sntp_set_time_sync_notification_cb(onNtpTimeSync);
+    initializeFallbackClockTime();
+
+    apMode = true;
+    WiFi.mode(WIFI_AP);
+    startRadarAccessPoint(false);
+    startWebServer();
+
+    drawClockStatic();
+    updateClock();
+    Serial.printf("MAC не авторизован: домашний Wi-Fi отключён; локальная сеть RADAR доступна по http://%s\n",
+                  WiFi.softAPIP().toString().c_str());
+    return;
+  }
+#endif
+
   clockMode = (cfgStartMode == 1);
   // Радар рисуем только в режиме радара: при старте в часах он не должен мелькать перед экраном сети.
   if (!clockMode) drawFullBase();
@@ -10035,6 +10100,15 @@ void servicePendingSelect() {
 }
 
 void loop() {
+  if (firmwareLicenseRestricted) {
+    // В автономном режиме обслуживаем только локальный HTTP и экран.
+    // Никаких STA-подключений, переподключений и внешних API-запросов.
+    server.handleClient();
+    if (clockMode) updateClock();
+    delay(5);
+    return;
+  }
+
   applyNightScreenSchedule();
   manageRadarAccessPoint();
   server.handleClient();
