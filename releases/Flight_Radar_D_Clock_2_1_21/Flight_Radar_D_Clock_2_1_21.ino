@@ -688,7 +688,11 @@ bool radarApGraceActive = false;
 unsigned long radarApGraceStartedAt = 0;
 void startRadarAccessPoint(bool timedGrace) {
   if (!radarApEnabled) {
+#if FIRMWARE_MAC_PROTECTION == 1
+    WiFi.mode(firmwareLicenseRestricted ? WIFI_AP : WIFI_AP_STA);
+#else
     WiFi.mode(WIFI_AP_STA);
+#endif
     radarApEnabled = WiFi.softAP("RADAR", effectiveRadarApPassword());
     if (radarApEnabled) Serial.printf("Точка RADAR включена: http://%s\n", WiFi.softAPIP().toString().c_str());
   }
@@ -709,6 +713,12 @@ bool homeNetworkAddressLooksUsable() {
   return true;
 }
 void manageRadarAccessPoint() {
+#if FIRMWARE_MAC_PROTECTION == 1
+  if (firmwareLicenseRestricted) {
+    if (!radarApEnabled) startRadarAccessPoint(false);
+    return;  // В лицензированном автономном режиме точка RADAR не отключается.
+  }
+#endif
   const bool homeConnected = homeNetworkAddressLooksUsable();
   if (!homeConnected) {
     // При потере домашней сети аварийная точка включается и остаётся доступной.
@@ -9751,7 +9761,7 @@ void setup() {
 
 #if FIRMWARE_MAC_PROTECTION == 1
   if (!firmwareMacAuthorized()) {
-    // Несовпадение MAC: тихий автономный режим часов, без запуска Wi-Fi и сетевых служб.
+    // MAC не совпал: оставляем автономные часы, но сохраняем локальный доступ по AP RADAR.
     firmwareLicenseRestricted = true;
     clockMode = true;
     cfgClockAuto = false;
@@ -9760,9 +9770,16 @@ void setup() {
     applyLocalTimezone();
     sntp_set_time_sync_notification_cb(onNtpTimeSync);
     initializeFallbackClockTime();
-    WiFi.mode(WIFI_OFF);
+
+    apMode = true;
+    WiFi.mode(WIFI_AP);
+    startRadarAccessPoint(false);
+    startWebServer();
+
     drawClockStatic();
     updateClock();
+    Serial.printf("MAC не авторизован: домашний Wi-Fi отключён; локальная сеть RADAR доступна по http://%s\n",
+                  WiFi.softAPIP().toString().c_str());
     return;
   }
 #endif
@@ -10084,8 +10101,11 @@ void servicePendingSelect() {
 
 void loop() {
   if (firmwareLicenseRestricted) {
+    // В автономном режиме обслуживаем только локальный HTTP и экран.
+    // Никаких STA-подключений, переподключений и внешних API-запросов.
+    server.handleClient();
     if (clockMode) updateClock();
-    delay(20);
+    delay(5);
     return;
   }
 
