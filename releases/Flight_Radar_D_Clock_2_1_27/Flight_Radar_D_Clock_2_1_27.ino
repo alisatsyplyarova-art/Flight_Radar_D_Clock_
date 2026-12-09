@@ -1318,7 +1318,7 @@ function scanWifi(){
           "<label>" + tr("Единицы масштаба", "Scale units") + "</label><select name=\"units\"><option value=\"0\"" + String(cfgUnits == 0 ? " selected" : "") + ">" +
           tr("километры (км)", "kilometres (km)") + "</option><option value=\"1\"" + String(cfgUnits == 1 ? " selected" : "") + ">" +
           tr("мили (mi)", "miles (mi)") + "</option></select>"
-          "<label>" + tr("Свой масштаб (пусто — выбрать из списка)", "Custom scale (empty — choose from list)") + "</label><input name=\"custom\" type=\"number\" step=\"0.1\" min=\"0.1\" max=\"926\" value=\"" +
+          "<label>" + tr("Свой масштаб (пусто — выбрать из списка)", "Custom scale (empty — choose from list)") + "</label><input name=\"custom\" type=\"number\" step=\"0.1\" min=\"0.1\" max=\"" +
           (cfgCustomRangeKm > 0 ? String(cfgUnits == 1 ? cfgCustomRangeKm / 1.609344 : (double)cfgCustomRangeKm, 1) : String("")) + "\">"
           "<label>" + tr("Масштаб при запуске", "Startup scale") + "</label><select name=\"radius\" onchange=\"chooseRadius()\">";
   flushPart(html, stream);
@@ -2551,7 +2551,7 @@ void handleSave() {
       double v = cv.toDouble();
       double km = (units == 1) ? v * 1.609344 : v;
       if (v <= 0 || km < 1 || km > RADAR_MAX_RANGE_KM) {
-        server.send(400, "text/plain; charset=utf-8", tr("Свой масштаб: от 1 до 926 км (от 0,6 до 500 mi).", "Custom scale: from 1 to 926 km (0.6 to 500 mi)."));
+        server.send(400, "text/plain; charset=utf-8", tr("Свой масштаб: от 1 до 926 км (500 NM).", "Custom scale: from 1 to 926 km (500 NM)."));
         return;
       }
       customKm = (int)lround(km);
@@ -2600,7 +2600,7 @@ static const BackupKeySpec CONFIG_BACKUP_KEYS[] = {
   {"noclk",'i'}, {"norad",'i'}, {"brnst",'i'}, {"brdst",'i'}, {"nightoff",'i'},
   {"clockstyle",'i'}, {"hormove",'i'}, {"gyromove",'i'}, {"ilsmove",'i'}, {"terrmove",'i'}, {"wxprov",'i'}, {"wxtemp",'i'}, {"wxpress",'i'}, {"clockmask",'i'}, {"clockauto",'i'}, {"clockautoact",'i'},
   {"osenabled",'i'}, {"adsbon",'i'}, {"adsbms",'i'}, {"aplon",'i'}, {"aplms",'i'}, {"lolon",'i'}, {"lolms",'i'},
-  {"oneon",'i'}, {"onems",'i'}, {"fr24on",'i'}, {"fr24ms",'i'}, {"fr24webon",'b'}, {"fr24webms",'i'}, {"f24son",'i'}, {"fr24rt_on",'b'}, {"fr24rt_ms",'i'}, {"f24shost",'s'}, {"f24sport",'i'}, {"f24s1on",'b'}, {"f24sh2",'s'}, {"f24sp2",'i'}, {"f24s2on",'b'}, {"f24sh3",'s'}, {"f24sp3",'i'}, {"f24s3on",'b'}, {"f24sms",'i'}, {"flyon",'i'}, {"lblmask",'i'}, {"lblunit",'i'},
+  {"oneon",'i'}, {"onems",'i'}, {"fr24on",'i'}, {"fr24ms",'i'}, {"fr24webon",'b'}, {"fr24webms",'i'}, {"fr24cfgv",'i'}, {"f24son",'i'}, {"fr24rt_on",'b'}, {"fr24rt_ms",'i'}, {"f24shost",'s'}, {"f24sport",'i'}, {"f24s1on",'b'}, {"f24sh2",'s'}, {"f24sp2",'i'}, {"f24s2on",'b'}, {"f24sh3",'s'}, {"f24sp3",'i'}, {"f24s3on",'b'}, {"f24sms",'i'}, {"flyon",'i'}, {"lblmask",'i'}, {"lblunit",'i'},
   {"lblfont",'i'}, {"lblver",'i'}, {"showtype",'b'}, {"showfl",'b'}, {"showreg",'b'}, {"showgndlbl",'b'}, {"showagelbl",'b'}, {"hidegnd",'b'}, {"hidespd",'i'}, {"maxlbl",'i'}, {"acicon",'i'}, {"acsize",'i'}, {"selicao",'s'}, {"trksel",'i'}, {"trailon",'i'}, {"trailsec",'i'}, {"mapon",'i'}, {"apton",'i'}, {"scpaging",'i'}, {"scmask",'i'},
   {"scauto",'i'}, {"scver",'i'}, {"srchon",'i'}, {"srchmin",'i'}, {"scautoact",'i'},
   {"cntscon",'i'}, {"cntmax",'i'}, {"rndapt",'i'}, {"rndmin",'i'}, {"rndpaused",'i'},
@@ -8214,7 +8214,7 @@ static const char INSTRUCTION_RU[] = R"HTML(
 <tr><td>Название города на экране</td><td>До 24 символов, выводится на радаре и в часах.</td></tr>
 <tr><td>Координаты центра</td><td>Широта и долгота. Можно ввести вручную, если нужной точки нет в списке.</td></tr>
 <tr><td>Единицы масштаба</td><td>Километры или мили.</td></tr>
-<tr><td>Свой масштаб</td><td>Любое значение от 0,1 до 926 км (или миль). Пусто — выбрать масштаб из списка.</td></tr>
+<tr><td>Свой масштаб</td><td>Любое значение от 0,1 до 926 км (500 NM). Пусто — выбрать масштаб из списка.</td></tr>
 <tr><td>Масштаб при запуске</td><td>Какой масштаб показывать после включения.</td></tr>
 </table>
 <h3>Список аэропортов</h3>
@@ -8680,7 +8680,7 @@ static const char INSTRUCTION_EN[] = R"HTML(
 <tr><td>City name on screen</td><td>Up to 24 characters, shown on the radar and in the clocks.</td></tr>
 <tr><td>Center coordinates</td><td>Latitude and longitude. You can type them manually if your point is not in the list.</td></tr>
 <tr><td>Scale units</td><td>Kilometres or miles.</td></tr>
-<tr><td>Custom scale</td><td>Any value from 0.1 to 926 km (or miles). Empty — choose a scale from the list.</td></tr>
+<tr><td>Custom scale</td><td>Any value from 0.1 to 926 km (500 NM). Empty — choose a scale from the list.</td></tr>
 <tr><td>Startup scale</td><td>Which scale is shown after power-on.</td></tr>
 </table>
 <h3>Airport list</h3>
