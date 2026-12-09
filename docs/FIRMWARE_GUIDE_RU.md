@@ -105,18 +105,30 @@
 Страницы находятся в `docs/flash-full/`, `docs/flash/`, `docs/flash-keepnvs/` и `docs/flash-nvsafe/`. Не путайте полный merged BIN и app-only `.ino.bin`: у них разные назначения и адреса записи.
 
 
-## Отдельная линейка 2.1.x — релиз 2.1.26
+## Отдельная линейка 2.1.x — релиз 2.1.27
 
-Для текущей read-only диагностики выбран точный релиз **2.1.26**. Он находится не в `main`, а в ветке `release/2.x`, каталог `releases/Flight_Radar_D_Clock_2_1_26/`.
+Ветка `release/2.x` содержит отдельную линейку 2.1.x и не объединяется с `main`. Последняя подготовленная версия — **2.1.27**, созданная в отдельном каталоге на основе исходного снимка 2.1.26. Предыдущий каталог 2.1.26 сохранён без изменений.
 
-- [Полный каталог исходников 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
-- [Основной скетч 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/Flight_Radar_D_Clock_2_1_26.ino)
-- [README 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/README.md)
-- [CHANGELOG 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/CHANGELOG_RU.md)
-- [Карточка проекта и состояние диагностики](PROJECT_HANDOFF_RU.md)
+- [Полный каталог исходников 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_27)
+- [Основной скетч 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/Flight_Radar_D_Clock_2_1_27.ino)
+- [README 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/README.md)
+- [CHANGELOG 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/CHANGELOG_RU.md)
+- [Исходная база 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
+- [Карточка проекта и результаты диагностики](PROJECT_HANDOFF_RU.md)
 
-**Не смешивать линии:** `main` сохраняет линейку 1.1.x (включая 1.1.183); `release/2.x` — отдельная линейка 2.1.x. Ссылка на 2.1.26 добавлена в главный справочник `main`, но ветка `release/2.x` не переносилась и не сливалась в `main`.
+### Настройки 2.1.27
+- Максимальная дальность радара и FR24 Live Feed / Standard API — **500 морских миль (926 км)**. Пользовательский масштаб также ограничен 926 км.
+- FR24 Live Feed включён по умолчанию, интервал 12 секунд; минимальный интервал 10 секунд.
+- FR24 Standard API включён; основной сервер `37.193.131.4:8765` и альтернативный `37.193.131.4:8766` включены оба. Они используются последовательно как failover: второй адрес вызывается при ошибке первого, а не опрашивается параллельно.
+- fr24-rest-Test выключен, интервал установлен 60 секунд.
+- Однократная миграция применяет эти значения и на уже настроенных устройствах; после неё пользовательские изменения сохраняются.
+- Пока Live Feed отвечает вовремя, он приостанавливает остальные источники. Standard API и REST используются как резервные источники при просрочке Live Feed.
 
-По README 2.1.26 скорость и маршрут (если известен) входят в подписи по умолчанию; высота по умолчанию выключена. До проверки точного парсера, флагов и кода отрисовки не делать выводов о причине отсутствия данных на дисплее. Релиз 2.1.26 опубликован как исходники; Arduino IDE build и проверка на физической плате в README не подтверждены.
+### Важное замечание по JSON FR24 Standard API
 
-Для полного контекста и продолжения текущей задачи читать [PROJECT_HANDOFF_RU.md](PROJECT_HANDOFF_RU.md). Прошивку в рамках этой диагностики не изменять.
+В 2.1.26/2.1.27 парсер ожидает `altitude_ft`, `speed_kt`, `origin`, `destination`, `aircraft_type`, `registration`. Тестовый proxy отдаёт `alt`, `gspeed`, `from`, `to`, `type`, `reg`. Поэтому высота, скорость, маршрут, тип и регистрация не заполняются парсером при таком ответе. Эта несовместимость в 2.1.27 не изменялась; конфигурационный релиз её не исправляет. Для исправления требуется отдельное согласованное изменение контракта proxy или парсера.
+
+**Статус проверки 2.1.27:** полный комплект исходников опубликован; компиляция Arduino IDE и проверка на физической ESP32-C3 не выполнялись. Не считать версию собранной или проверенной на устройстве.
+
+---
+Документ ведётся в GitHub в папке `docs`. Линия 1.1.x остаётся отдельной от 2.1.x.
