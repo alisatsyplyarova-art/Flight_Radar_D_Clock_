@@ -1318,7 +1318,7 @@ function scanWifi(){
           "<label>" + tr("Единицы масштаба", "Scale units") + "</label><select name=\"units\"><option value=\"0\"" + String(cfgUnits == 0 ? " selected" : "") + ">" +
           tr("километры (км)", "kilometres (km)") + "</option><option value=\"1\"" + String(cfgUnits == 1 ? " selected" : "") + ">" +
           tr("мили (mi)", "miles (mi)") + "</option></select>"
-          "<label>" + tr("Свой масштаб (пусто — выбрать из списка)", "Custom scale (empty — choose from list)") + "</label><input name=\"custom\" type=\"number\" step=\"0.1\" min=\"0.1\" max=\"" +
+          "<label>" + tr("Свой масштаб (пусто — выбрать из списка)", "Custom scale (empty — choose from list)") + "</label><input name=\"custom\" type=\"number\" step=\"0.1\" min=\"0.1\" max=\"" + String(cfgUnits == 1 ? RADAR_MAX_RANGE_KM / 1.609344 : RADAR_MAX_RANGE_KM, 1) + "\" value=\"" +
           (cfgCustomRangeKm > 0 ? String(cfgUnits == 1 ? cfgCustomRangeKm / 1.609344 : (double)cfgCustomRangeKm, 1) : String("")) + "\">"
           "<label>" + tr("Масштаб при запуске", "Startup scale") + "</label><select name=\"radius\" onchange=\"chooseRadius()\">";
   flushPart(html, stream);
