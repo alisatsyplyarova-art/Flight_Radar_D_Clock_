@@ -3,9 +3,9 @@
 Дата фиксации: 2026-12-09. Этот файл нужен для быстрого возобновления работы в новом чате. Сначала прочитать его, затем открывать указанные исходники; не повторять тесты без причины.
 
 ## 1. Обязательные правила
-- **Прошивку ESP32 не изменять.** Не редактировать `.ino`, `config.h`, заголовки и настройки; не собирать, не загружать и не прошивать без отдельного прямого разрешения.
-- Текущая диагностика — только read-only анализ исходников точного релиза **2.1.26**.
-- Не подменять 2.1.26 версиями 1.1.x, 1.1.183, 1.1.186, 2.1.24 или другими.
+- Изменять прошивку только по прямому запросу пользователя. Для создания 2.1.27 разрешение получено; это не разрешение на сборку, загрузку или прошивку устройства.
+- 2.1.26 использовалась как точная исходная база; по отдельному запросу создан новый исходный релиз **2.1.27** в `release/2.x`.
+- Не смешивать 2.1.x с линией 1.1.x; при дальнейшем изменении использовать исходники 2.1.27, а не заменять их файлами другой версии.
 - Не смешивать линии: `main` содержит 1.1.x; 2.1.26 находится в `release/2.x`.
 - Сначала использовать уже полученные результаты ниже; не запускать повторные тесты API без конкретной причины.
 - PowerShell-команды давать строго по одной строке за сообщение, без `PS ...>`; ждать вывода.
@@ -13,18 +13,22 @@
 ## 2. Репозиторий и точный релиз
 Основной репозиторий: [Flight_Radar_D_Clock_](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_).
 
-**Релиз 2.1.26 найден.** Это каталог, а не ветка и не тег:
-- [Каталог релиза 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
+**Созданы два отдельных каталога релизов.** 2.1.26 — исходная база; 2.1.27 — новая конфигурационная версия:
+- [Каталог релиза 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_27)
+- [Основной скетч 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/Flight_Radar_D_Clock_2_1_27.ino)
+- [README 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/README.md)
+- [CHANGELOG 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/CHANGELOG_RU.md)
+- [Каталог исходной базы 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
 - [Основной скетч 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/Flight_Radar_D_Clock_2_1_26.ino)
 - [README релиза](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/README.md)
 - [CHANGELOG релиза](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/CHANGELOG_RU.md)
 - [Ветка release/2.x](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x)
 
-В каталоге 2.1.26 находятся `.ino`, `config.h`, `fr24_device_id.cpp/.h`, `fr24_request_encoder.cpp/.h`, `fr24_web_source.cpp/.h`, `grpc_web_parser.cpp/.h`, `radar_airports_data.h`, `radar_map_data.h`, README, CHANGELOG, MAC_LICENSE и VERSIONING.
+В каталоге 2.1.27 сохранён полный комплект из 16 файлов: `.ino`, `config.h`, модули FR24/gRPC-Web, данные аэропортов и карты, README, CHANGELOG, MAC_LICENSE и VERSIONING. 2.1.26 оставлена без изменений.
 
 ### Разделение линий релизов
 - `main` содержит релизы 1.1.179–1.1.183; главный справочник ранее указывал 1.1.183 последней документируемой версией этой линии.
-- `release/2.x` содержит семейство 2.1.x; искомый 2.1.26 лежит именно в этой ветке.
+- `release/2.x` содержит семейство 2.1.x; актуальный подготовленный каталог — 2.1.27, исходная база — 2.1.26.
 - Документирование 2.1.26 в `main` не означает слияние всей ветки `release/2.x` в `main`.
 
 ## 3. Что известно о 2.1.26
@@ -46,14 +50,14 @@ Flight Radar-D & Clock: ESP32-C3 Mini и круглый TFT GC9A01 240×240. Ф�
 
 Из ранее зафиксированной аппаратной конфигурации: SCLK 4, MOSI 3, DC 10, CS 1, RST 0, BOOT 9. Сверять с точным релизом и конкретной платой; не менять настройки в рамках текущей задачи.
 
-## 5. Текущая задача — поля FR24 на дисплее
-Пользователь сообщил, что на дисплее не видны высота, скорость и аэропорты. Следующий этап — **только read-only анализ исходников 2.1.26**:
-1. Установить JSON-контракт, который прошивка ожидает от локального FR24 Standard API.
-2. Найти точные имена ключей и типы значений, которые реально разбираются.
-3. Проследить преобразование JSON в внутреннюю структуру самолёта.
-4. Проверить фильтрацию объектов: ICAO, возраст, дистанция, земля/воздух, скорость и прочие условия.
-5. Найти настройки отображения и код отрисовки callsign, speed, route, altitude, heading, ICAO, flight number, registration, ground/air.
-6. Сопоставить ожидаемые прошивкой ключи с уже проверенным ответом proxy.
+## 5. Диагностика полей FR24 — результат
+Пользователь сообщил, что на дисплее не видны высота, скорость и аэропорты. Статический анализ точного 2.1.26 и фактического JSON proxy завершён.
+- Корневой JSON-контейнер должен содержать массив `ac`; в элементе требуются `fr24_id`, `lat`, `lon`.
+- Прошивка 2.1.26 читает высоту из `altitude_ft`, скорость из `speed_kt`, аэропорты из `origin` и `destination`, тип из `aircraft_type`, регистрацию из `registration`.
+- Proxy фактически отдаёт `alt`, `gspeed`, `from`, `to`, `type`, `reg`. Эти имена не совпадают, поэтому высота, скорость, маршрут, тип и регистрация не заполняются парсером Standard API.
+- `flight` используется как callsign; отдельный номер рейса читается из `flight_number`. `hex` совпадает с ожидаемым ICAO-ключом, `track`, `on_ground`, `seen` и `seen_pos` также совпадают.
+- Наличие `ac` и 98 объектов подтверждено реальным ответом proxy для JFK. Нулевые высота/скорость у наземных бортов — отдельный случай.
+- В 2.1.27 добавлены только настройки источников и лимит дальности; алиасы JSON в парсере не менялись. Несовпадение ключей proxy и парсера остаётся нерешённым.
 
 Важно: по README 2.1.26 скорость и маршрут (если известен) включены в набор подписей по умолчанию, высота выключена по умолчанию. Не предполагать одну общую причину для всех трёх полей. Проверить парсер, внутреннюю структуру, флаги и отрисовку.
 
@@ -90,20 +94,23 @@ Flight Radar-D & Clock: ESP32-C3 Mini и круглый TFT GC9A01 240×240. Ф�
 
 **Промежуточный вывод:** proxy отдаёт значения высоты, скорости и маршрута в расширенном JSON. Причину отсутствия данных на экране нужно искать в парсере, фильтрах, настройках или отрисовке точной прошивки 2.1.26. Наличие JSON-ключа само по себе не доказывает, что firmware его читает или показывает.
 
-## 7. План продолжения
-1. Открыть read-only исходники в `release/2.x/releases/Flight_Radar_D_Clock_2_1_26/`.
-2. Найти обработчик FR24 Standard API и извлечение `flight`, `flight_number`, `hex`, `alt`, `gspeed`, `track`, `from`, `to`, `type`, `on_ground`, `seen`, `seen_pos`.
-3. Проследить перенос полей во внутреннюю структуру самолёта.
-4. Проверить все фильтры отбора и настройки подписей.
-5. Найти отрисовку текста рядом с самолётом и сопоставить её с настройками по умолчанию 2.1.26.
-6. Сопоставить код с уже подтверждённым JSON proxy. Если найдено несовпадение — сообщить точные ключи и места в коде, не редактируя файлы.
-7. Новые тесты запускать только если конкретный вопрос нельзя разрешить статическим анализом.
+## 7. Состояние релиза 2.1.27
+- Максимальный масштаб радара и дальность FR24 Live Feed / Standard API ограничены 500 NM (926 км); пользовательский масштаб также ограничен 926 км.
+- FR24 Live Feed включён, интервал 12 секунд; минимально допустимый — 10 секунд.
+- FR24 Standard API включён: основной `37.193.131.4:8765` и альтернативный `37.193.131.4:8766` включены оба. Существующий код использует их последовательно как failover: альтернативный вызывается при ошибке основного, не параллельно.
+- fr24-rest-Test выключен, интервал 60 секунд.
+- Настройки применяются однократно при первом запуске 2.1.27 и сохраняются в Preferences; пользовательские изменения после миграции не перезаписываются. Маркер `fr24cfgv` включён в резервную копию.
+- Пока Live Feed отвечает вовремя, он приостанавливает остальные источники; Standard API и REST остаются резервными.
+- Релиз опубликован как исходники. Arduino IDE compilation и проверка на физической плате не выполнялись.
+
+Следующее решение по отдельному запросу: добавить поддержку коротких JSON-алиасов proxy (`alt`, `gspeed`, `from`, `to`, `type`, `reg`) в парсер Standard API либо привести proxy к контракту прошивки. Не менять ни один из вариантов без явного выбора пользователя.
 
 ## 8. Точки входа
 - [Главный справочник firmware](FIRMWARE_GUIDE_RU.md)
-- [Точный каталог 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
-- [README 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/README.md)
-- [CHANGELOG 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/CHANGELOG_RU.md)
+- [Каталог 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_27)
+- [README 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/README.md)
+- [CHANGELOG 2.1.27](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_27/CHANGELOG_RU.md)
+- [Исходная база 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
 - [FR24-DimaD16-Test](https://github.com/alisatsyplyarova-art/FR24-DimaD16-Test)
 
-Последнее зафиксированное состояние: 2026-12-09. Документация публикуется в `main`; код для дальнейшего read-only анализа — релиз 2.1.26 в `release/2.x`.
+Последнее зафиксированное состояние: 2026-12-09. Документация публикуется в `main`; актуальный подготовленный исходный релиз — 2.1.27 в `release/2.x`, базовый релиз 2.1.26 сохранён без изменений.
