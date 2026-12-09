@@ -103,3 +103,20 @@
 - Дополнительные варианты: [flash-keepnvs](flash-keepnvs/index.html) и [flash-nvsafe](flash-nvsafe/index.html).
 
 Страницы находятся в `docs/flash-full/`, `docs/flash/`, `docs/flash-keepnvs/` и `docs/flash-nvsafe/`. Не путайте полный merged BIN и app-only `.ino.bin`: у них разные назначения и адреса записи.
+
+
+## Отдельная линейка 2.1.x — релиз 2.1.26
+
+Для текущей read-only диагностики выбран точный релиз **2.1.26**. Он находится не в `main`, а в ветке `release/2.x`, каталог `releases/Flight_Radar_D_Clock_2_1_26/`.
+
+- [Полный каталог исходников 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/tree/release/2.x/releases/Flight_Radar_D_Clock_2_1_26)
+- [Основной скетч 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/Flight_Radar_D_Clock_2_1_26.ino)
+- [README 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/README.md)
+- [CHANGELOG 2.1.26](https://github.com/alisatsyplyarova-art/Flight_Radar_D_Clock_/blob/release/2.x/releases/Flight_Radar_D_Clock_2_1_26/CHANGELOG_RU.md)
+- [Карточка проекта и состояние диагностики](PROJECT_HANDOFF_RU.md)
+
+**Не смешивать линии:** `main` сохраняет линейку 1.1.x (включая 1.1.183); `release/2.x` — отдельная линейка 2.1.x. Ссылка на 2.1.26 добавлена в главный справочник `main`, но ветка `release/2.x` не переносилась и не сливалась в `main`.
+
+По README 2.1.26 скорость и маршрут (если известен) входят в подписи по умолчанию; высота по умолчанию выключена. До проверки точного парсера, флагов и кода отрисовки не делать выводов о причине отсутствия данных на дисплее. Релиз 2.1.26 опубликован как исходники; Arduino IDE build и проверка на физической плате в README не подтверждены.
+
+Для полного контекста и продолжения текущей задачи читать [PROJECT_HANDOFF_RU.md](PROJECT_HANDOFF_RU.md). Прошивку в рамках этой диагностики не изменять.
