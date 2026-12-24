@@ -1,0 +1,20 @@
+<svg viewBox="0 0 240 240" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="rc"><circle cx="120" cy="120" r="118"/></clipPath></defs>
+<g clip-path="url(#rc)">
+<rect width="240" height="240" fill="#07120f"/>
+<path d="M4 150 Q60 118 92 168 T236 140" stroke="#3a86ff" stroke-width="2.5" fill="none"/>
+<path d="M20 210 Q110 170 150 232" stroke="#3a86ff" stroke-width="2.5" fill="none"/>
+<path d="M180 6 Q196 40 176 70 T206 120" stroke="#3a86ff" stroke-width="2" fill="none"/>
+<g stroke="#1d4a3a" fill="none" stroke-width="1"><circle cx="120" cy="120" r="30"/><circle cx="120" cy="120" r="60"/><circle cx="120" cy="120" r="90"/></g>
+<line x1="120" y1="0" x2="120" y2="240" stroke="#15362b"/><line x1="0" y1="120" x2="240" y2="120" stroke="#15362b"/>
+<circle cx="120" cy="120" r="3" fill="#65ffb4"/>
+<rect x="132" y="50" width="26" height="26" fill="none" stroke="#ff9b32" stroke-width="2" stroke-dasharray="4 3"/>
+<g transform="translate(146,62) rotate(35) scale(1.00)"><polygon points="0,-10 1.6,-6 1.6,-2 8,4 8,2 1.6,-2 1.6,7 3.5,9.5 3.5,10.5 0,9.5 -3.5,10.5 -3.5,9.5 -1.6,7 -1.6,-2 -8,2 -8,4 -1.6,-2 -1.6,-6" fill="#F8C024"/></g><line x1="146" y1="62" x2="158" y2="48" stroke="#b07bff" stroke-width="1.5"/>
+<text x="164" y="90" font-size="9" fill="#F8C024" font-family="DejaVu Sans, sans-serif">10600 м</text>
+<text x="164" y="101" font-size="9" fill="#F8C024" font-family="DejaVu Sans, sans-serif">820 км/ч</text>
+<g transform="translate(80,158) rotate(-60) scale(1.00)"><polygon points="0,-10 1.6,-6 1.6,-2 8,4 8,2 1.6,-2 1.6,7 3.5,9.5 3.5,10.5 0,9.5 -3.5,10.5 -3.5,9.5 -1.6,7 -1.6,-2 -8,2 -8,4 -1.6,-2 -1.6,-6" fill="#F8C024"/></g><g transform="translate(190,186) rotate(120) scale(1.00)"><polygon points="0,-10 1.6,-6 1.6,-2 8,4 8,2 1.6,-2 1.6,7 3.5,9.5 3.5,10.5 0,9.5 -3.5,10.5 -3.5,9.5 -1.6,7 -1.6,-2 -8,2 -8,4 -1.6,-2 -1.6,-6" fill="#F8C024"/></g><g transform="translate(96,88) rotate(-20) scale(1.00)"><polygon points="0,-10 1.6,-6 1.6,-2 8,4 8,2 1.6,-2 1.6,7 3.5,9.5 3.5,10.5 0,9.5 -3.5,10.5 -3.5,9.5 -1.6,7 -1.6,-2 -8,2 -8,4 -1.6,-2 -1.6,-6" fill="#F8C024"/></g><circle cx="26" cy="46" r="4" fill="#ff4d4d"/><circle cx="222" cy="104" r="4" fill="#ff4d4d"/>
+<text x="120" y="20" text-anchor="middle" font-size="13" fill="#e5fff5" font-family="DejaVu Sans, sans-serif">МОСКВА</text>
+<text x="120" y="226" text-anchor="middle" font-size="12" fill="#65ffb4" font-family="DejaVu Sans, sans-serif">SVO  TR: 4</text>
+</g>
+<circle cx="120" cy="120" r="118" fill="none" stroke="#2f7a5f" stroke-width="3"/>
+</svg>

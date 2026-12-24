@@ -1,0 +1,16 @@
+<svg viewBox="0 0 240 240" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="mc"><circle cx="120" cy="120" r="118"/></clipPath></defs>
+<g clip-path="url(#mc)">
+<circle cx="120" cy="120" r="118" fill="#0b1f2c"/>
+<circle cx="120" cy="120" r="108" fill="none" stroke="#2c5a70" stroke-width="2"/>
+<g font-family="DejaVu Sans Mono, monospace" fill="#e5fff5">
+<text x="120" y="60" text-anchor="middle" font-size="16" fill="#7fd3ff">14:25</text>
+<text x="120" y="92" text-anchor="middle" font-size="10" fill="#9dbdaf">OAT</text>
+<text x="120" y="124" text-anchor="middle" font-size="28" font-weight="bold">+12</text>
+<text x="120" y="142" text-anchor="middle" font-size="10" fill="#9dbdaf">C</text>
+<rect x="76" y="154" width="88" height="22" rx="4" fill="none" stroke="#e5fff5"/>
+<text x="120" y="170" text-anchor="middle" font-size="14">QNH 1013</text>
+<text x="120" y="200" text-anchor="middle" font-size="16" fill="#65ffb4">RA</text>
+</g></g>
+<circle cx="120" cy="120" r="118" fill="none" stroke="#2f7a5f" stroke-width="3"/>
+</svg>

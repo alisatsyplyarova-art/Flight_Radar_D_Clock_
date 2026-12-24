@@ -1,0 +1,13 @@
+<svg viewBox="0 0 240 240" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+<defs><clipPath id="ac"><circle cx="120" cy="120" r="118"/></clipPath></defs>
+<g clip-path="url(#ac)">
+<rect width="240" height="240" fill="#2a6fb0"/>
+<rect y="120" width="240" height="120" fill="#8a5a2b"/>
+<line x1="0" y1="120" x2="240" y2="120" stroke="#ffffff" stroke-width="2"/>
+<g stroke="#ffffff" stroke-width="1.5"><line x1="100" y1="90" x2="140" y2="90"/><line x1="108" y1="75" x2="132" y2="75"/><line x1="100" y1="150" x2="140" y2="150"/><line x1="108" y1="165" x2="132" y2="165"/></g>
+<path d="M50 60 A100 100 0 0 1 190 60" stroke="#ffffff" stroke-width="2" fill="none"/>
+<polygon points="120,22 113,34 127,34" fill="#ff9b32"/>
+<g transform="translate(120,120)"><rect x="-44" y="-3" width="30" height="6" fill="#F8C024"/><rect x="14" y="-3" width="30" height="6" fill="#F8C024"/><rect x="-6" y="-8" width="12" height="16" fill="#F8C024"/></g>
+</g>
+<circle cx="120" cy="120" r="118" fill="none" stroke="#2f7a5f" stroke-width="3"/>
+</svg>

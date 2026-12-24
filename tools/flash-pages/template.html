@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Собрано командой: node tools/flash-pages/build.mjs. Правьте template.html, а не этот файл. -->
+<title>Flight Radar-D &amp; Clock — {{TITLE}}</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;font:16px system-ui,sans-serif;background:#f6f8f7;color:#16201c}
+main{max-width:560px;margin:auto;padding:16px}
+h1{font-size:22px}
+.box{background:#fff;border:1px solid #cfd9d4;border-radius:12px;padding:14px;margin:12px 0}
+.warn{background:#fff6e0;border-radius:12px;padding:12px;margin:12px 0;color:#5a4300}
+button{padding:10px 16px;border-radius:8px;border:0;background:#1d5c45;color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}
+#log{white-space:pre-wrap;overflow:auto;max-height:320px;font:13px ui-monospace,monospace;background:#0d1512;color:#cfe9dc;border-radius:8px;padding:10px;min-height:80px}
+.small{font-size:13px;color:#5b6b64}
+@media (prefers-color-scheme:dark){body{background:#07120f;color:#e5fff5}.box{background:#10251e;border-color:#285541}.warn{background:#2a2410;color:#ffe9b0}.small{color:#9fd8bf}a{color:#7fd6b0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Flight Radar-D &amp; Clock — {{TITLE}}</h1>
+{{INTRO}}
+<p class="small">Нужны Chrome или Edge на компьютере и USB-кабель с передачей данных. Если прибор не виден, зажмите BOOT, подключите кабель и отпустите BOOT.</p>
+<div class="box">
+<p><b>1. Выберите {{FILE_LABEL}} на этом компьютере:</b></p>
+<input type="file" id="app" accept=".bin">
+<p id="picked" class="small">Файл не выбран.</p>
+<p class="small">Файл прошивки выдаёт владелец программы: <a href="https://t.me/dvynsk">t.me/dvynsk</a>. На этой странице прошивок нет.</p>
+</div>
+<div class="box">
+<p><b>2. Подключите прибор и прошейте:</b></p>
+<button id="go" disabled>Подключить и прошить</button>
+<p id="ready" class="small">Страница загружается...</p>
+</div>
+<div class="box">
+<p><b>Журнал:</b></p>
+<div id="log"></div>
+</div>
+</main>
+<script type="module">
+// esptool-js 0.5.4, Apache-2.0, https://github.com/espressif/esptool-js
+const { ESPLoader, Transport } = (() => {
+/*{{LIB}}*/
+})();
+
+const MODE = "{{MODE}}"; // "update": настройки сохраняются, "full": запись всей памяти
+// Служебные файлы встроены в страницу: во время прошивки из сети ничего не загружается.
+const SERVICE = /*{{SERVICE}}*/[];
+
+const $ = (id) => document.getElementById(id);
+const logEl = $("log"), goBtn = $("go"), appInput = $("app"), picked = $("picked"), ready = $("ready");
+let image = null, busy = false, usable = false;
+
+function log(msg) { logEl.textContent += msg + "\n"; logEl.scrollTop = logEl.scrollHeight; }
+function refresh() { goBtn.disabled = !(image && usable && !busy); }
+
+function toBinaryString(bytes) {
+  let s = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  return s;
+}
+
+// Возвращает текст ошибки или пустую строку.
+function checkImage(b) {
+  const isMerged = b.length > 0x8002 && b[0x8000] === 0xAA && b[0x8001] === 0x50;
+  if (b[0] !== 0xE9) return "Это не файл прошивки.";
+  if (b[12] !== 5 || b[13] !== 0) return "Эта прошивка не для ESP32-C3.";
+  if (MODE === "full") {
+    if (!isMerged) return "Нужен полный файл .ino.merged.bin, а не .ino.bin.";
+    if (b.length > 0x400000) return "Файл больше памяти платы (4 МБ).";
+  } else {
+    const isApp = b[32] === 0x32 && b[33] === 0x54 && b[34] === 0xCD && b[35] === 0xAB;
+    if (isMerged || !isApp || b.length > 0x300000) return "Это не файл приложения. Нужен файл .ino.bin, а не .merged.bin.";
+  }
+  return "";
+}
+
+appInput.addEventListener("change", async (e) => {
+  image = null;
+  refresh();
+  const f = e.target.files[0];
+  if (!f) { picked.textContent = "Файл не выбран."; return; }
+  try {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    if (e.target.files[0] !== f) return;
+    const problem = checkImage(bytes);
+    if (problem) { picked.textContent = problem; return; }
+    image = bytes;
+    picked.textContent = "Выбран файл: " + f.name + " (" + Math.round(f.size / 1024) + " КБ)";
+  } catch (err) {
+    picked.textContent = "Не удалось прочитать файл. Выберите его ещё раз.";
+  }
+  refresh();
+});
+
+goBtn.addEventListener("click", async () => {
+  busy = true;
+  refresh();
+  appInput.disabled = true;
+  logEl.textContent = "";
+  let transport = null;
+  try {
+    // Всё нужное собирается до подключения к плате.
+    const fileArray = MODE === "full"
+      ? [{ data: toBinaryString(image), address: 0x0 }]
+      : [...SERVICE.map((f) => ({ data: atob(f.base64), address: f.address })),
+         { data: toBinaryString(image), address: 0x10000 }];
+    log("Файлы готовы: " + fileArray.length);
+    log("Выберите порт прибора в окне браузера...");
+    const device = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+    transport = new Transport(device, true);
+    const loader = new ESPLoader({
+      transport,
+      baudrate: 115200,
+      terminal: { clean() {}, writeLine(d) { log(d); }, write(d) { log(d); } }
+    });
+    log("Подключение к прибору...");
+    const chip = await loader.main();
+    log("Чип: " + chip);
+    if (!/ESP32-C3/.test(chip)) throw new Error("Подключена другая плата, нужна ESP32-C3. Ничего не записано.");
+    log(MODE === "full" ? "Стирание и запись всей памяти, это займёт несколько минут..."
+                        : "Запись (стирания всего флеша нет, NVS не трогается)...");
+    await loader.writeFlash({
+      fileArray,
+      flashSize: "4MB",
+      flashMode: "dio",
+      flashFreq: "80m",
+      eraseAll: MODE === "full",
+      compress: true,
+      reportProgress(index, written, total) {
+        if (written === total) log("Файл " + (index + 1) + " из " + fileArray.length + ": готово");
+      }
+    });
+    log("Запись завершена. Перезагрузка прибора...");
+    try {
+      await transport.setDTR(false);
+      await transport.setRTS(true);
+      await new Promise((r) => setTimeout(r, 100));
+      await transport.setRTS(false);
+    } catch (_) {} // При перезагрузке плата может на миг пропасть с USB.
+    try { await transport.disconnect(); } catch (_) {}
+    log("Готово. Если экран не включился, отключите и снова подключите кабель.");
+  } catch (err) {
+    const text = err && err.message ? err.message : String(err);
+    log(err && err.name === "NotFoundError" ? "Порт не выбран. Нажмите кнопку ещё раз." : "Ошибка: " + text);
+    if (transport) { try { await transport.disconnect(); } catch (_) {} }
+  } finally {
+    busy = false;
+    appInput.disabled = false;
+    refresh();
+  }
+});
+
+usable = "serial" in navigator;
+ready.textContent = usable ? "Страница готова, интернет для прошивки больше не нужен."
+                           : "Этот браузер не умеет прошивать по USB. Откройте страницу в Chrome или Edge на компьютере.";
+refresh();
+</script>
+</body>
+</html>
