@@ -30,12 +30,13 @@ a{color:#1d5c45}
 <h1>Flight Radar-D &amp; Clock</h1>
 <p>Установка прошивки <b id="ver"></b> по коду. Код подходит только к одному радару.</p>
 <div class="box">
-<h2>1. Подключите радар</h2>
+<h2>1. Узнайте номер радара</h2>
+<p>Если код или ссылка у вас уже есть, подключите кабель и переходите к шагу 3.</p>
 <p>Соедините радар с компьютером USB-кабелем с передачей данных. Нужен браузер Chrome или Edge.</p>
-<button id="connect" disabled>Подключить радар</button>
+<button id="connect" disabled>Показать номер</button>
 <div id="found" hidden>
 <p>Номер радара: <span id="mac"></span> <button id="copy">Скопировать</button></p>
-<p class="small">Нет кода? Отправьте этот номер владельцу программы: <a href="https://t.me/dvynsk" target="_blank" rel="noopener">t.me/dvynsk</a>. Пока радар подключён к странице, его экран не работает. Это нормально.</p>
+<p class="small">Нет кода? Отправьте этот номер владельцу программы: <a href="https://t.me/dvynsk" target="_blank" rel="noopener">t.me/dvynsk</a>.</p>
 </div>
 <p class="small">Радара нет в списке: отключите кабель, зажмите BOOT, подключите кабель и отпустите BOOT.</p>
 </div>
@@ -46,6 +47,7 @@ a{color:#1d5c45}
 <div class="box">
 <h2>3. Установите прошивку</h2>
 <p><label><input type="checkbox" id="erase"> Стереть все настройки радара</label><br><span class="small">Без галочки Wi-Fi и настройки сохраняются.</span></p>
+<p class="small">Браузер попросит выбрать порт радара. Экран радара погаснет до конца записи.</p>
 <button id="install" disabled>Установить</button>
 <p id="status" role="status">Страница загружается…</p>
 <progress id="bar" max="100" value="0" hidden></progress>
@@ -106,12 +108,15 @@ async function getUpdate() {
   if (!r.ok) throw new Known("Не удалось загрузить сведения о прошивке. Проверьте интернет и обновите страницу.");
   return r.json();
 }
-async function getFirmware(key, u) {
+async function getFirmware(u) {
   const r = await fetch(u.file, { cache: "no-store" });
   if (!r.ok) throw new Known("Не удалось скачать прошивку. Проверьте интернет и попробуйте ещё раз.");
   const packed = new Uint8Array(await r.arrayBuffer());
   if (packed.length !== u.size || hex(new Uint8Array(await crypto.subtle.digest("SHA-256", packed))) !== u.sha256)
     throw new Known("Прошивка скачалась с ошибкой. Попробуйте ещё раз. Ничего не записано.");
+  return packed;
+}
+async function unpack(key, packed, u) {
   const plain = await open(key, packed, u.version);
   const n = new DataView(plain.buffer, plain.byteOffset).getUint32(0, true);
   const head = JSON.parse(dec.decode(plain.subarray(4, 4 + n)));
@@ -162,8 +167,8 @@ function md5(s) {
 }
 
 function refresh() {
-  $("connect").disabled = !update || busy || !!mac || !("serial" in navigator);
-  $("install").disabled = !update || busy || !mac || !cleanCode($("kod").value);
+  $("connect").disabled = !update || busy || !("serial" in navigator);
+  $("install").disabled = !update || busy || !cleanCode($("kod").value) || !("serial" in navigator);
   $("kod").disabled = $("erase").disabled = busy;
 }
 async function release(reset) {
@@ -177,8 +182,6 @@ async function release(reset) {
   }
   if (transport) { try { await transport.disconnect(); } catch (_) {} }
   transport = loader = null;
-  mac = "";
-  $("found").hidden = true;
 }
 function explain(err) {
   if (err instanceof Known) return err.message;
@@ -186,18 +189,24 @@ function explain(err) {
   return "Ошибка: " + (err?.message || err);
 }
 
+const FILTERS = [{ usbVendorId: 0x303a }];
+// Каждый раз подключается заново: плата, которую долго держат в режиме загрузки, может перезагрузиться сама.
+async function connect(port) {
+  status("Подключаюсь к радару…");
+  transport = new Transport(port, true);
+  loader = new ESPLoader({ transport, baudrate: 115200, terminal: { clean() {}, writeLine: log, write: log } });
+  const chip = await loader.main();
+  if (!/ESP32-C3/.test(chip)) throw new Known("Это другая плата, нужна ESP32-C3. Ничего не записано.");
+  mac = (await loader.chip.readMac(loader)).toUpperCase();
+  $("mac").textContent = mac;
+  $("found").hidden = false;
+}
+
 $("connect").addEventListener("click", async () => {
   busy = true; refresh();
   try {
-    const port = await navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
-    status("Подключаюсь к радару…");
-    transport = new Transport(port, false);
-    loader = new ESPLoader({ transport, baudrate: 115200, terminal: { clean() {}, writeLine: log, write: log } });
-    const chip = await loader.main();
-    if (!/ESP32-C3/.test(chip)) throw new Known("Это другая плата, нужна ESP32-C3. Ничего не записано.");
-    mac = (await loader.chip.readMac(loader)).toUpperCase();
-    $("mac").textContent = mac;
-    $("found").hidden = false;
+    await connect(await navigator.serial.requestPort({ filters: FILTERS }));
+    await release(true);
     status(cleanCode($("kod").value) ? "Радар найден. Можно устанавливать." : "Радар найден. Введите код.");
   } catch (err) {
     await release(!!loader);
@@ -218,11 +227,13 @@ $("install").addEventListener("click", async () => {
   let writing = false;
   const guard = (e) => e.preventDefault();
   try {
-    status("Проверяю код…");
-    const u = await getUpdate();
-    const key = await firmwareKey(cleanCode($("kod").value), u);
+    const port = await navigator.serial.requestPort({ filters: FILTERS });
     status("Скачиваю прошивку…");
-    const fileArray = await getFirmware(key, u);
+    const u = await getUpdate();
+    const packed = await getFirmware(u); // всё нужное загружается до подключения к плате
+    await connect(port);
+    status("Проверяю код…");
+    const fileArray = await unpack(await firmwareKey(cleanCode($("kod").value), u), packed, u);
     const total = fileArray.reduce((n, f) => n + f.data.length, 0);
     const before = fileArray.map((_, i) => fileArray.slice(0, i).reduce((n, f) => n + f.data.length, 0));
     addEventListener("beforeunload", guard);
@@ -230,14 +241,14 @@ $("install").addEventListener("click", async () => {
     status("Записываю. Не отключайте кабель…");
     $("bar").hidden = false; $("bar").value = 0;
     await loader.writeFlash({
-      fileArray, flashSize: "keep", flashMode: "keep", flashFreq: "keep", eraseAll: erase, compress: true,
+      fileArray, flashSize: "4MB", flashMode: "dio", flashFreq: "80m", eraseAll: erase, compress: true,
       calculateMD5Hash: md5,
       reportProgress(i, done, size) { $("bar").value = 100 * (before[i] + fileArray[i].data.length * done / size) / total; }
     });
     await release(true);
     status("Готово, версия " + u.version + " установлена и проверена. Если экран не включился, отключите и снова подключите кабель.", "good");
   } catch (err) {
-    if (writing) await release(false);
+    await release(!writing && !!loader);
     status(explain(err) + (writing ? " Запись не закончена. Подключите радар и повторите установку." : ""), "bad");
   }
   removeEventListener("beforeunload", guard);
