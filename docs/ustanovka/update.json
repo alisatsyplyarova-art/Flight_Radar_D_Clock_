@@ -1,10 +1,10 @@
 {
  "format": 1,
- "version": "3.0.05",
- "file": "radar-3.0.05-ac2996b3.enc",
- "size": 2824824,
- "sha256": "ac2996b31975127114e1a0dddd773c7b55218e51fd3df888b676e2c3b07dc8e4",
+ "version": "3.0.06",
+ "file": "radar-3.0.06-f45d354e.enc",
+ "size": 2827912,
+ "sha256": "f45d354e927f4bd346814f5e6ee244aa04d276df1562ca535d12a0897a487c8e",
  "codes": {
-  "fffa475733868bbaa5119796626edc43": "GhxVX9Wy+qumfslp73yk5sIunfl33o5Eo7Yc0gCO8nJ1LGXbGr2hEX4Kvot9tv3xpRPVhW9VgjRmsa2v"
+  "cb82d14a66d827660dddf87d0b8d590f": "BXqnUL7l9pMMxhGO5tn1pH/QezzZ0NQRRqc+J8OwP20YSAXoQrvB559BzQzLSoaGzQpes4mu3isZB7Qp"
  }
 }
