@@ -67,6 +67,8 @@ return { ESPLoader: Pe, Transport: de };
 const $ = (id) => document.getElementById(id);
 const enc = new TextEncoder(), dec = new TextDecoder();
 const INFO = "flight-radar-d-clock/kod/v1/";
+// Сайт до 10 минут может отдавать старый список кодов, а здесь тот же файл виден почти сразу.
+const FRESH = "https://api.github.com/repos/alisatsyplyarova-art/Flight_Radar_D_Clock_/contents/docs/ustanovka/update.json?ref=main";
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 let update = null, transport = null, loader = null, mac = "", busy = false;
 
@@ -99,7 +101,15 @@ async function firmwareKey(code, u) {
   const salt = Uint8Array.from(mac.split(":"), (x) => parseInt(x, 16));
   const bits = new Uint8Array(await crypto.subtle.deriveBits(
     { name: "HKDF", hash: "SHA-256", salt, info: enc.encode(INFO + u.version) }, base, 384));
-  const wrap = u.codes[hex(bits.subarray(0, 16))];
+  const id = hex(bits.subarray(0, 16));
+  let wrap = u.codes[id];
+  if (!wrap) {
+    status("Проверяю свежий список кодов…");
+    const fresh = await getFresh();
+    if (!fresh) throw new Known("Код не найден. Если его выдали только что, подождите 10 минут и попробуйте ещё раз. Иначе он для другого радара, закрыт или набран с ошибкой. Ничего не записано.");
+    if (fresh.sha256 !== u.sha256) throw new Known("На сайт выкладывается новая версия прошивки. Подождите 10 минут, обновите страницу и попробуйте ещё раз. Ничего не записано.");
+    wrap = fresh.codes[id];
+  }
   if (!wrap) throw new Known("Код не подошёл: он для другого радара, закрыт или набран с ошибкой. Ничего не записано.");
   return open(bits.subarray(16), fromB64(wrap), u.version);
 }
@@ -107,6 +117,12 @@ async function getUpdate() {
   const r = await fetch("update.json", { cache: "no-store" });
   if (!r.ok) throw new Known("Не удалось загрузить сведения о прошивке. Проверьте интернет и обновите страницу.");
   return r.json();
+}
+async function getFresh() {
+  try {
+    const r = await fetch(FRESH, { cache: "no-store", headers: { Accept: "application/vnd.github.raw+json" }, signal: AbortSignal.timeout(8000) });
+    return r.ok ? await r.json() : null;
+  } catch (_) { return null; }
 }
 async function getFirmware(u) {
   const r = await fetch(u.file, { cache: "no-store" });
